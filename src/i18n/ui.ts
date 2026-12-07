@@ -14,7 +14,6 @@ const en = {
   blog: {
     tag: "Tag",
     feed: "RSS feed",
-    comments: "Comments",
     search: {
       label: "Search",
       title: "Search posts",
@@ -75,7 +74,6 @@ const pt: UiStrings = {
   blog: {
     tag: "Etiqueta",
     feed: "Feed RSS",
-    comments: "Comentários",
     search: {
       label: "Buscar",
       title: "Buscar posts",

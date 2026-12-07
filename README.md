@@ -49,4 +49,3 @@ Posts are Markdown files in `src/content/blog/en/` and `src/content/blog/pt-br/`
 
 To write from the browser, open `/admin/` and sign in with a GitHub fine-grained personal access token limited to this repository with **Contents: read and write** and **Pull requests: read and write**. The token stays in the browser — never commit it. The CMS uses an editorial workflow: saving creates a pull request, and publishing merges it into `main`, which triggers the Vercel rebuild. Entries can also be edited directly as Markdown files in `src/content/blog/`.
 
-Comments use giscus (free, backed by GitHub Discussions). To enable them, turn on Discussions and install the [giscus app](https://github.com/apps/giscus) on this public repository, generate the config on [giscus.app](https://giscus.app/) and set `PUBLIC_GISCUS_CATEGORY` and `PUBLIC_GISCUS_CATEGORY_ID` in `.env.local` and in the Vercel project. Without those values the comments section is omitted.
