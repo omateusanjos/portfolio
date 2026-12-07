@@ -206,6 +206,16 @@ describe("i18n/endpoints", () => {
       expect(result).toContain(`${BASE_URL}/resume.json`);
     });
 
+    it("contains localized blog and feed links", () => {
+      const en = buildLlms(resume, ui.en, BASE_URL, "en");
+      expect(en).toContain(`${BASE_URL}/blog/`);
+      expect(en).toContain(`${BASE_URL}/rss.xml`);
+
+      const pt = buildLlms(resumePt, ui["pt-br"], BASE_URL, "pt-br");
+      expect(pt).toContain(`${BASE_URL}/pt-br/blog/`);
+      expect(pt).toContain(`${BASE_URL}/pt-br/rss.xml`);
+    });
+
     it("contains Contact section with email", () => {
       const result = buildLlms(resume, ui.en, BASE_URL);
       expect(result).toContain("## Contact");

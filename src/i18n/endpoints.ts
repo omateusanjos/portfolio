@@ -1,4 +1,6 @@
 import type { Resume } from "../data/resume";
+import { blogPath, rssPath } from "../data/posts";
+import type { Locale } from "./index";
 import type { UiStrings } from "./ui";
 
 const period = (startDate: string, endDate?: string, presentLabel = "Present") =>
@@ -146,8 +148,10 @@ export function buildResumeJson(resume: Resume, site: string): string {
   return `${JSON.stringify(jsonResume, null, 2)}\n`;
 }
 
-export function buildLlms(resume: Resume, _t: UiStrings, baseUrl: string): string {
+export function buildLlms(resume: Resume, t: UiStrings, baseUrl: string, locale: Locale = "en"): string {
   const summary = resume.summary.split("\n\n")[0];
+  const blogDescription = locale === "en" ? "Written posts and notes." : "Postagens e notas.";
+  const feedDescription = locale === "en" ? "Feed of recent posts." : "Feed de posts recentes.";
   return `# ${resume.name}
 
 > ${summary} Based in ${resume.location}.
@@ -155,6 +159,8 @@ export function buildLlms(resume: Resume, _t: UiStrings, baseUrl: string): strin
 ## Profile
 
 - [Portfolio](${baseUrl}/): Complete public profile, experience, skills, education, and references.
+- [${t.nav.blog}](${baseUrl}${blogPath(locale)}): ${blogDescription}
+- [${t.blog.feed}](${baseUrl}${rssPath(locale)}): ${feedDescription}
 - [Resume in Markdown](${baseUrl}/resume.md): Full resume optimized for language models and text-based tools.
 - [Resume in JSON](${baseUrl}/resume.json): Structured resume following the JSON Resume format.
 - [LinkedIn](https://${resume.linkedin}): Professional profile and contact network.
