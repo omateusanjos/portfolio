@@ -181,7 +181,7 @@ export const resume: Resume = {
     },
     {
       category: "AI Assistants",
-      items: ["AWS Kiro", "GitHub Copilot", "Claude", "opencode"],
+      items: ["AWS Kiro", "GitHub Copilot", "Claude", "opencode", "Grok"],
     },
     {
       category: "AI Engineering",

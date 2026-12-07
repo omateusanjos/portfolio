@@ -1,9 +1,7 @@
 ---
-import { Image } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { Locale } from "../i18n";
 import ui from "../i18n/ui";
-import profileImage from "../assets/profile-mateus.jpeg";
 
 const locale = Astro.currentLocale as Locale;
 const t = ui[locale];
@@ -27,14 +25,11 @@ const sections = [
       href="#hero"
       class="shrink-0 rounded-full transition hover:ring-2 hover:ring-cyan-400/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
     >
-      <Image
-        src={profileImage}
+      <img
+        src="/favicon.png"
         alt="Mateus Anjos"
         width={40}
         height={40}
-        densities={[1, 2]}
-        format="webp"
-        quality={85}
         loading="eager"
         decoding="async"
         fetchpriority="high"

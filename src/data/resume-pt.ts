@@ -79,7 +79,7 @@ export const resumePt: Resume = {
     },
     {
       category: "Assistentes de IA",
-      items: ["AWS Kiro", "GitHub Copilot", "Claude", "opencode"],
+      items: ["AWS Kiro", "GitHub Copilot", "Claude", "opencode", "Grok"],
     },
     {
       category: "Engenharia de IA",
