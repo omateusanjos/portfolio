@@ -2,28 +2,32 @@
 import socialCard from "../assets/social-card.png";
 import "../styles/global.css";
 import type { Locale } from "../i18n";
-import { langAttr } from "../i18n";
+import { langAttr, otherLocale } from "../i18n";
 import ui from "../i18n/ui";
 import { getResume } from "../i18n/resume";
+import { rssPath } from "../data/posts";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 interface Props {
   locale: Locale;
   title: string;
+  altPath?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
-const { locale, title } = Astro.props;
+const { locale, title, altPath, jsonLd } = Astro.props;
 const lang = langAttr[locale];
 const t = ui[locale];
 const resume = getResume(locale);
 
-const otherLocale = locale === "en" ? "pt-br" : "en";
+const alternate = otherLocale(locale);
 const selfUrl = getRelativeLocaleUrl(locale, Astro.url.pathname);
-const altUrl = getRelativeLocaleUrl(otherLocale, Astro.url.pathname);
+const altUrl = altPath ?? getRelativeLocaleUrl(alternate, Astro.url.pathname);
 const siteUrl = new URL("/", Astro.site ?? Astro.url);
 const socialCardUrl = new URL(socialCard.src, siteUrl);
 const markdownResumeUrl = getRelativeLocaleUrl(locale, "resume.md").replace(/\/$/, "");
 const jsonResumeUrl = getRelativeLocaleUrl(locale, "resume.json").replace(/\/$/, "");
+const rssUrl = rssPath(locale);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -80,8 +84,9 @@ const structuredData = {
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={selfUrl} />
     <link rel="alternate" hreflang={lang} href={selfUrl} />
-    <link rel="alternate" hreflang={langAttr[otherLocale]} href={altUrl} />
+    <link rel="alternate" hreflang={langAttr[alternate]} href={altUrl} />
     <link rel="alternate" hreflang="x-default" href={getRelativeLocaleUrl("en", Astro.url.pathname)} />
+    <link rel="alternate" type="application/rss+xml" href={rssUrl} title={t.blog.feed} />
     <link rel="alternate" type="text/plain" href={markdownResumeUrl} title="Mateus Anjos resume in Markdown" />
     <link rel="alternate" type="application/json" href={jsonResumeUrl} title="Mateus Anjos resume in JSON" />
     <meta name="generator" content={Astro.generator} />
@@ -103,7 +108,7 @@ const structuredData = {
     <meta name="twitter:image" content={socialCardUrl} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? structuredData)} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

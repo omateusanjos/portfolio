@@ -6,3 +6,7 @@ export const langAttr: Record<Locale, string> = {
   en: "en",
   "pt-br": "pt-BR",
 };
+
+export function otherLocale(locale: Locale): Locale {
+  return locale === "en" ? "pt-br" : "en";
+}

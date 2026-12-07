@@ -1,0 +1,31 @@
+---
+import type { Locale } from "../i18n";
+import { postPath, type Post } from "../data/posts";
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+}
+
+const { locale, posts } = Astro.props;
+const dateLocale = locale === "en" ? "en-US" : "pt-BR";
+---
+
+<ul class="mx-auto max-w-3xl space-y-4">
+  {
+    posts.map((post) => (
+      <li class="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5 transition hover:border-cyan-500/30 hover:bg-neutral-900/70 sm:p-6">
+        <a
+          href={postPath(locale, post)}
+          class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+        >
+          <time datetime={post.data.pubDate.toISOString()} class="text-sm text-cyan-400">
+            {post.data.pubDate.toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" })}
+          </time>
+          <h2 class="mt-2 text-xl font-semibold text-neutral-100">{post.data.title}</h2>
+          <p class="mt-2 text-neutral-400">{post.data.description}</p>
+        </a>
+      </li>
+    ))
+  }
+</ul>

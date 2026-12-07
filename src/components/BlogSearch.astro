@@ -1,0 +1,62 @@
+---
+import type { Locale } from "../i18n";
+import ui from "../i18n/ui";
+import { postPath, type Post } from "../data/posts";
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+}
+
+// shortcut: filters every post in the browser; add an index if the blog grows to hundreds of posts.
+const { locale, posts } = Astro.props;
+const t = ui[locale].blog.search;
+---
+
+<div class="mx-auto max-w-3xl">
+  <label for="blog-search" class="sr-only">{t.label}</label>
+  <input
+    id="blog-search"
+    type="search"
+    placeholder={t.placeholder}
+    autocomplete="off"
+    class="w-full rounded-xl border border-neutral-800 bg-neutral-900/50 px-4 py-3 text-neutral-100 placeholder:text-neutral-500 focus:border-cyan-500 focus:outline-2 focus:outline-offset-2 focus:outline-cyan-400"
+    data-blog-search
+  />
+  <ul class="mt-8 space-y-4" data-blog-results>
+    {
+      posts.map((post) => {
+        const haystack = [post.data.title, post.data.description, ...post.data.tags].join(" ").toLocaleLowerCase();
+        return (
+          <li
+            data-search={haystack}
+            class="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5 transition hover:border-cyan-500/30 sm:p-6"
+          >
+            <a href={postPath(locale, post)} class="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400">
+              <h2 class="text-xl font-semibold text-neutral-100">{post.data.title}</h2>
+              <p class="mt-2 text-neutral-400">{post.data.description}</p>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="mt-6 text-neutral-400" data-blog-empty hidden>{t.empty}</p>
+</div>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("[data-blog-search]");
+  const results = document.querySelector<HTMLUListElement>("[data-blog-results]");
+  const empty = document.querySelector<HTMLElement>("[data-blog-empty]");
+
+  input?.addEventListener("input", () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    results?.querySelectorAll<HTMLElement>("li").forEach((item) => {
+      const matches = (item.dataset.search ?? "").includes(query);
+      item.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (empty) empty.hidden = visible > 0;
+  });
+</script>

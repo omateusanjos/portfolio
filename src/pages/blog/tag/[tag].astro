@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import BlogLayout from "../../../layouts/BlogLayout.astro";
+import BlogList from "../../../components/BlogList.astro";
+import { allTags, postsWithTag } from "../../../data/posts";
+import ui from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return allTags(posts, "en").map((tag) => ({
+    params: { tag },
+    props: { tag, posts: postsWithTag(posts, "en", tag), locale: "en" as const },
+  }));
+}
+
+const { tag, posts, locale } = Astro.props;
+const t = ui[locale];
+---
+
+<BlogLayout locale={locale} title={`${t.blog.tag}: ${tag}`}>
+  <h1 class="mb-12 text-center text-3xl font-bold tracking-tight text-neutral-100">#{tag}</h1>
+  <BlogList locale={locale} posts={posts} />
+</BlogLayout>

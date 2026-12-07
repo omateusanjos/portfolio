@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import BlogLayout from "../../../layouts/BlogLayout.astro";
+import BlogSearch from "../../../components/BlogSearch.astro";
+import { postsForLocale } from "../../../data/posts";
+import type { Locale } from "../../../i18n";
+import ui from "../../../i18n/ui";
+
+const locale = Astro.currentLocale as Locale;
+const t = ui[locale];
+const posts = postsForLocale(await getCollection("blog"), locale);
+---
+
+<BlogLayout locale={locale} title={t.blog.search.title}>
+  <h1 class="mb-12 text-center text-3xl font-bold tracking-tight text-neutral-100">{t.blog.search.title}</h1>
+  <BlogSearch locale={locale} posts={posts} />
+</BlogLayout>

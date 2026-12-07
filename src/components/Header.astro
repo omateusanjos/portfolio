@@ -7,12 +7,13 @@ const locale = Astro.currentLocale as Locale;
 const t = ui[locale];
 
 const sections = [
-  { id: "about", label: t.nav.about },
-  { id: "experience", label: t.nav.experience },
-  { id: "ai-innovation", label: t.nav.ai },
-  { id: "skills", label: t.nav.skills },
-  { id: "education", label: t.nav.education },
-  { id: "contact", label: t.nav.contact },
+  { href: "#about", label: t.nav.about },
+  { href: "#experience", label: t.nav.experience },
+  { href: "#ai-innovation", label: t.nav.ai },
+  { href: "#skills", label: t.nav.skills },
+  { href: "#education", label: t.nav.education },
+  { href: "#contact", label: t.nav.contact },
+  { href: getRelativeLocaleUrl(locale, "blog"), label: t.nav.blog },
 ];
 ---
 
@@ -40,7 +41,7 @@ const sections = [
       {sections.map((section) => (
         <li>
           <a
-            href={`#${section.id}`}
+            href={section.href}
             class="transition hover:text-cyan-400"
           >
             {section.label}
@@ -85,7 +86,7 @@ const sections = [
           {sections.map((section) => (
             <li>
               <a
-                href={`#${section.id}`}
+                href={section.href}
                 class="block rounded-lg px-4 py-3 transition hover:bg-neutral-900 hover:text-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-400"
               >
                 {section.label}

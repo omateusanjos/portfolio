@@ -1,0 +1,25 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import type { Locale } from "../i18n";
+import ui from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  altPath?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { locale, title, altPath, jsonLd } = Astro.props;
+const t = ui[locale];
+---
+
+<BaseLayout title={`${title} — ${t.meta.title}`} locale={locale} altPath={altPath} jsonLd={jsonLd}>
+  <Header />
+  <main id="main-content" class="mx-auto max-w-5xl px-6 pt-32 pb-24">
+    <slot />
+  </main>
+  <Footer />
+</BaseLayout>
