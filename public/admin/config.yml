@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: omateusanjos/portfolio
+  branch: main
+  auth_methods: [token]
+
+site_url: https://mateus-anjos.vercel.app
+
+publish_mode:
+  type: editorial_workflow
+  allow_incomplete_drafts: false
+
+media_folder: /public/media
+public_folder: /media
+
+collections:
+  - name: blog_en
+    label: Blog (EN)
+    folder: /src/content/blog/en
+    create: true
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: string }
+      - { label: Publish date, name: pubDate, widget: datetime, type: date }
+      - label: Tags
+        name: tags
+        widget: list
+        field: { label: Tag, name: tag, widget: string }
+      - { label: Body, name: body, widget: richtext }
+
+  - name: blog_pt
+    label: Artigos (PT)
+    folder: /src/content/blog/pt-br
+    create: true
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: string }
+      - { label: Publish date, name: pubDate, widget: datetime, type: date }
+      - label: Tags
+        name: tags
+        widget: list
+        field: { label: Tag, name: tag, widget: string }
+      - { label: Body, name: body, widget: richtext }
