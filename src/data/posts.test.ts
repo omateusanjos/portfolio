@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import {
   allTags,
   blogPath,
+  isPublishedPost,
   postPath,
   postStructuredData,
   postsForLocale,
@@ -29,6 +30,12 @@ describe("data/posts", () => {
 
     expect(postsForLocale(posts, "en").map((item) => item.id)).toEqual(["en/new", "en/old"]);
     expect(postsForLocale(posts, "pt-br").map((item) => item.id)).toEqual(["pt-br/hello"]);
+  });
+
+  it("does not treat missing or draft translations as published pairs", () => {
+    expect(isPublishedPost(undefined)).toBe(false);
+    expect(isPublishedPost(post("pt-br/draft", 4, true))).toBe(false);
+    expect(isPublishedPost(post("pt-br/live", 3))).toBe(true);
   });
 
   it("builds localized URLs", () => {
@@ -63,6 +70,11 @@ describe("data/posts", () => {
 
     expect(item["@type"]).toBe("BlogPosting");
     expect(item.headline).toBe("en/hello");
-    expect(item.author).toEqual({ "@type": "Person", name: "Mateus Anjos", url: "https://example.com/" });
+    expect(item.author).toEqual({
+      "@type": "Person",
+      "@id": "https://example.com/#person",
+      name: "Mateus Anjos",
+      url: "https://example.com/",
+    });
   });
 });

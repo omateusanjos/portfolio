@@ -1,18 +1,56 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import avatar from "../assets/profile-mateus.jpeg";
+import { allTags, blogPath, searchPath, tagPath } from "../data/posts";
 import type { Locale } from "../i18n";
+import { otherLocale } from "../i18n";
 import ui from "../i18n/ui";
 
 const locale = Astro.currentLocale as Locale;
 const t = ui[locale];
+interface Props {
+  altPath?: string;
+  pageType?: "website" | "article";
+}
+const { altPath, pageType } = Astro.props;
+const avatarImage = await getImage({ src: avatar, width: 40, height: 40, fit: "cover", format: "webp", quality: 70 });
+const avatarRetina = await getImage({ src: avatar, width: 80, height: 80, fit: "cover", format: "webp", quality: 70 });
+const home = getRelativeLocaleUrl(locale, "");
+const path = Astro.url.pathname;
+const tagSlug = path.match(/^\/(?:pt-br\/)?blog\/tag\/([^/]+)\/?$/)?.[1];
+const alternate = otherLocale(locale);
+const tagPosts = tagSlug ? await getCollection("blog") : [];
+const hasTagTranslation = tagSlug
+  ? allTags(tagPosts, alternate).includes(decodeURIComponent(tagSlug))
+  : false;
+const languageHref = (target: Locale) => {
+  if (target === locale) return path;
+  if (altPath) return altPath;
+  if (pageType === "article") return getRelativeLocaleUrl(target, "blog");
+  if (tagSlug) {
+    return allTags(tagPosts, target).includes(decodeURIComponent(tagSlug))
+      ? tagPath(target, decodeURIComponent(tagSlug))
+      : blogPath(target);
+  }
+  if (path.match(/^\/(?:pt-br\/)?blog\/search\/?$/)) return searchPath(target);
+  if (path.match(/^\/(?:pt-br\/)?blog\/?$/)) return getRelativeLocaleUrl(target, "blog");
+  return getRelativeLocaleUrl(target, "");
+};
+const hasPageTranslation = pageType === "article" ? Boolean(altPath) : tagSlug ? hasTagTranslation : true;
+const hasFallback = Boolean((pageType === "article" || tagSlug) && !hasPageTranslation);
+const fallbackLabel = locale === "en"
+  ? "Português — tradução indisponível; abrir blog"
+  : "English — translation unavailable; open blog";
 
 const sections = [
-  { href: "#about", label: t.nav.about },
-  { href: "#experience", label: t.nav.experience },
-  { href: "#ai-innovation", label: t.nav.ai },
-  { href: "#skills", label: t.nav.skills },
-  { href: "#education", label: t.nav.education },
-  { href: "#contact", label: t.nav.contact },
+  { href: `${home}#about`, label: t.nav.about },
+  { href: `${home}#experience`, label: t.nav.experience },
+  { href: `${home}#ai-innovation`, label: t.nav.ai },
+  { href: `${home}#skills`, label: t.nav.skills },
+  { href: `${home}#education`, label: t.nav.education },
+  { href: `${home}#contact`, label: t.nav.contact },
   { href: getRelativeLocaleUrl(locale, "blog"), label: t.nav.blog },
 ];
 ---
@@ -23,11 +61,12 @@ const sections = [
     class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4"
   >
     <a
-      href="#hero"
+      href={home}
       class="shrink-0 rounded-full transition hover:ring-2 hover:ring-cyan-400/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
     >
       <img
-        src="/favicon.png"
+        src={avatarImage.src}
+        srcset={`${avatarImage.src} 1x, ${avatarRetina.src} 2x`}
         alt="Mateus Anjos"
         width={40}
         height={40}
@@ -50,28 +89,36 @@ const sections = [
       ))}
       <li class="ml-2 flex items-center gap-2 border-l border-neutral-700 pl-4">
         <a
-          href={getRelativeLocaleUrl("en", "")}
+          data-language-switch
+          href={languageHref("en")}
           class:list={["transition hover:text-cyan-400", locale === "en" ? "font-bold text-cyan-400" : ""]}
-        >EN</a>
+          aria-label={locale === "pt-br" && hasFallback ? fallbackLabel : undefined}
+        >EN{locale === "pt-br" && hasFallback ? " · Blog" : ""}</a>
         <span class="text-neutral-600">/</span>
         <a
-          href={getRelativeLocaleUrl("pt-br", "")}
+          data-language-switch
+          href={languageHref("pt-br")}
           class:list={["transition hover:text-cyan-400", locale === "pt-br" ? "font-bold text-cyan-400" : ""]}
-        >PT</a>
+          aria-label={locale === "en" && hasFallback ? fallbackLabel : undefined}
+        >PT{locale === "en" && hasFallback ? " · Blog" : ""}</a>
       </li>
     </ul>
 
     <div class="flex items-center gap-3 sm:hidden">
       <div class="flex items-center gap-1 text-sm font-medium text-neutral-400">
         <a
-          href={getRelativeLocaleUrl("en", "")}
+          data-language-switch
+          href={languageHref("en")}
           class:list={["rounded px-1.5 py-0.5 transition hover:text-cyan-400", locale === "en" ? "font-bold text-cyan-400" : ""]}
-        >EN</a>
+          aria-label={locale === "pt-br" && hasFallback ? fallbackLabel : undefined}
+        >EN{locale === "pt-br" && hasFallback ? " · Blog" : ""}</a>
         <span class="text-neutral-600">/</span>
         <a
-          href={getRelativeLocaleUrl("pt-br", "")}
+          data-language-switch
+          href={languageHref("pt-br")}
           class:list={["rounded px-1.5 py-0.5 transition hover:text-cyan-400", locale === "pt-br" ? "font-bold text-cyan-400" : ""]}
-        >PT</a>
+          aria-label={locale === "en" && hasFallback ? fallbackLabel : undefined}
+        >PT{locale === "en" && hasFallback ? " · Blog" : ""}</a>
       </div>
       <details id="mobile-navigation" class="relative">
         <summary
@@ -106,14 +153,12 @@ const sections = [
     link.addEventListener("click", () => menu.removeAttribute("open"));
   });
 
-  document.querySelectorAll('a[href*="/"]').forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const anchor = window.location.hash;
-      if (anchor) {
-        e.preventDefault();
-        const el = e.currentTarget as HTMLAnchorElement;
-        window.location.href = el.href.split("#")[0] + anchor;
+  document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.location.hash && !link.href.includes("#")) {
+        link.href += window.location.hash;
       }
     });
   });
+
 </script>

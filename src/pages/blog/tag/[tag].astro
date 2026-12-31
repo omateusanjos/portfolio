@@ -17,7 +17,7 @@ const { tag, posts, locale } = Astro.props;
 const t = ui[locale];
 ---
 
-<BlogLayout locale={locale} title={`${t.blog.tag}: ${tag}`}>
+<BlogLayout locale={locale} title={`${t.blog.tag}: ${tag}`} description={`${t.blog.tag}: ${tag}`} noindex>
   <h1 class="mb-12 text-center text-3xl font-bold tracking-tight text-neutral-100">#{tag}</h1>
   <BlogList locale={locale} posts={posts} />
 </BlogLayout>

@@ -1,4 +1,15 @@
 {
+  "redirects": [
+    { "source": "/pt-br", "destination": "/pt-br/", "permanent": true },
+    { "source": "/blog", "destination": "/blog/", "permanent": true },
+    { "source": "/pt-br/blog", "destination": "/pt-br/blog/", "permanent": true },
+    { "source": "/blog/search", "destination": "/blog/search/", "permanent": true },
+    { "source": "/pt-br/blog/search", "destination": "/pt-br/blog/search/", "permanent": true },
+    { "source": "/blog/tag/:tag", "destination": "/blog/tag/:tag/", "permanent": true },
+    { "source": "/pt-br/blog/tag/:tag", "destination": "/pt-br/blog/tag/:tag/", "permanent": true },
+    { "source": "/blog/:id", "destination": "/blog/:id/", "permanent": true },
+    { "source": "/pt-br/blog/:id", "destination": "/pt-br/blog/:id/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/resume.md",

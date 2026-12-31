@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { allTags, blogPath, postPath, postsForLocale, rssPath, searchPath, tagPath } from "../data/posts";
+import { blogPath, postPath, postsForLocale } from "../data/posts";
 import { locales } from "../i18n";
 
 export const GET: APIRoute = async ({ site }) => {
@@ -13,9 +13,6 @@ export const GET: APIRoute = async ({ site }) => {
     "/pt-br/",
     ...locales.flatMap((locale) => [
       blogPath(locale),
-      searchPath(locale),
-      rssPath(locale),
-      ...allTags(posts, locale).map((tag) => tagPath(locale, tag)),
       ...postsForLocale(posts, locale).map((post) => postPath(locale, post)),
     ]),
   ];

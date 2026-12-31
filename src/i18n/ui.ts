@@ -12,6 +12,7 @@ const en = {
     menu: "Navigation menu",
   },
   blog: {
+    description: "Writing on engineering, systems and building software.",
     tag: "Tag",
     feed: "RSS feed",
     search: {
@@ -72,6 +73,7 @@ const pt: UiStrings = {
     menu: "Menu de navegação",
   },
   blog: {
+    description: "Textos sobre engenharia, sistemas e construção de software.",
     tag: "Etiqueta",
     feed: "Feed RSS",
     search: {

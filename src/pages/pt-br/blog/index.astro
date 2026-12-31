@@ -11,7 +11,7 @@ const t = ui[locale];
 const posts = postsForLocale(await getCollection("blog"), locale);
 ---
 
-<BlogLayout locale={locale} title={t.nav.blog}>
+<BlogLayout locale={locale} title={t.nav.blog} description={t.blog.description} altPath="/blog/">
   <div class="mb-12 flex flex-col items-center gap-3">
     <h1 class="text-center text-3xl font-bold tracking-tight text-neutral-100">{t.nav.blog}</h1>
     <a href={searchPath(locale)} class="text-sm text-cyan-400 underline underline-offset-4 hover:text-cyan-300">

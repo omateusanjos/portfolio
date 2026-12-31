@@ -3,6 +3,10 @@ import type { Locale } from "../i18n";
 
 export type Post = CollectionEntry<"blog">;
 
+export function isPublishedPost(post: Post | undefined): post is Post {
+  return Boolean(post && !post.data.draft);
+}
+
 export function postsForLocale(posts: Post[], locale: Locale): Post[] {
   return posts
     .filter((post) => post.id.startsWith(`${locale}/`) && !post.data.draft)
@@ -61,7 +65,7 @@ export function postStructuredData({
     description: post.data.description,
     datePublished: post.data.pubDate.toISOString(),
     mainEntityOfPage: url,
-    author: { "@type": "Person", name: authorName, url: siteUrl },
+    author: { "@type": "Person", "@id": `${siteUrl}#person`, name: authorName, url: siteUrl },
     inLanguage: locale === "en" ? "en" : "pt-BR",
   };
 }

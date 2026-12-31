@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import BlogLayout from "../../../layouts/BlogLayout.astro";
 import BlogPost from "../../../components/BlogPost.astro";
-import { blogPath, postPath, postSlug, postStructuredData, postsForLocale } from "../../../data/posts";
+import { isPublishedPost, postPath, postSlug, postStructuredData, postsForLocale } from "../../../data/posts";
 import { getResume } from "../../../i18n/resume";
 import { otherLocale } from "../../../i18n";
 
@@ -18,17 +18,17 @@ const { post, locale } = Astro.props;
 const slug = postSlug(locale, post);
 const alternate = otherLocale(locale);
 const translation = await getEntry("blog", `${alternate}/${slug}`);
-const altPath = translation ? postPath(alternate, translation) : blogPath(alternate);
+const altPath = isPublishedPost(translation) ? postPath(alternate, translation) : undefined;
 const siteUrl = new URL("/", Astro.site ?? Astro.url).href;
 const jsonLd = postStructuredData({
   post,
   locale,
-  url: new URL(Astro.url.pathname, siteUrl).href,
+  url: new URL(`${Astro.url.pathname.replace(/\/?$/, "/")}`, siteUrl).href,
   siteUrl,
   authorName: getResume(locale).name,
 });
 ---
 
-<BlogLayout locale={locale} title={post.data.title} altPath={altPath} jsonLd={jsonLd}>
+<BlogLayout locale={locale} title={post.data.title} description={post.data.description} altPath={altPath} jsonLd={jsonLd} pageType="article">
   <BlogPost locale={locale} post={post} />
 </BlogLayout>

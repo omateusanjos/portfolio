@@ -11,19 +11,24 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 interface Props {
   locale: Locale;
   title: string;
+  description?: string;
   altPath?: string;
   jsonLd?: Record<string, unknown>;
+  pageType?: "website" | "article";
+  noindex?: boolean;
 }
 
-const { locale, title, altPath, jsonLd } = Astro.props;
+const { locale, title, description, altPath, jsonLd, pageType = "website", noindex = false } = Astro.props;
 const lang = langAttr[locale];
 const t = ui[locale];
 const resume = getResume(locale);
 
 const alternate = otherLocale(locale);
-const selfUrl = getRelativeLocaleUrl(locale, Astro.url.pathname);
-const altUrl = altPath ?? getRelativeLocaleUrl(alternate, Astro.url.pathname);
 const siteUrl = new URL("/", Astro.site ?? Astro.url);
+const pathname = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const selfUrl = new URL(pathname, siteUrl).href;
+const altUrl = altPath ? new URL(altPath, siteUrl).href : undefined;
+const metaDescription = description ?? t.meta.description;
 const socialCardUrl = new URL(socialCard.src, siteUrl);
 const markdownResumeUrl = getRelativeLocaleUrl(locale, "resume.md").replace(/\/$/, "");
 const jsonResumeUrl = getRelativeLocaleUrl(locale, "resume.json").replace(/\/$/, "");
@@ -35,7 +40,7 @@ const structuredData = {
   "@id": `${selfUrl}#profile`,
   url: selfUrl,
   name: title,
-  description: t.meta.description,
+  description: metaDescription,
   mainEntity: {
     "@type": "Person",
     "@id": `${siteUrl}#person`,
@@ -74,6 +79,7 @@ const structuredData = {
     },
   },
 };
+const jsonLdText = JSON.stringify(jsonLd ?? structuredData).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -83,21 +89,23 @@ const structuredData = {
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={selfUrl} />
-    <link rel="alternate" hreflang={lang} href={selfUrl} />
-    <link rel="alternate" hreflang={langAttr[alternate]} href={altUrl} />
-    <link rel="alternate" hreflang="x-default" href={getRelativeLocaleUrl("en", Astro.url.pathname)} />
+    {altUrl && <>
+      <link rel="alternate" hreflang={lang} href={selfUrl} />
+      <link rel="alternate" hreflang={langAttr[alternate]} href={altUrl} />
+      <link rel="alternate" hreflang="x-default" href={locale === "en" ? selfUrl : altUrl} />
+    </>}
     <link rel="alternate" type="application/rss+xml" href={rssUrl} title={t.blog.feed} />
     <link rel="alternate" type="text/plain" href={markdownResumeUrl} title="Mateus Anjos resume in Markdown" />
     <link rel="alternate" type="application/json" href={jsonResumeUrl} title="Mateus Anjos resume in JSON" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={t.meta.description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="description" content={metaDescription} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
     <title>{title}</title>
 
     <meta property="og:locale" content={locale === "en" ? "en_US" : "pt_BR"} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={t.meta.description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content={pageType} />
     <meta property="og:url" content={selfUrl} />
     <meta property="og:image" content={socialCardUrl} />
     <meta property="og:image:type" content="image/png" />
@@ -108,11 +116,13 @@ const structuredData = {
     <meta name="twitter:image" content={socialCardUrl} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? structuredData)} />
+    {(jsonLd || pathname === "/" || pathname === "/pt-br/") && (
+      <script type="application/ld+json" set:html={jsonLdText} />
+    )}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.removeAttribute('media')" />
   </head>
   <body>
     <a

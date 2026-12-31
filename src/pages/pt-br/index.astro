@@ -17,7 +17,7 @@ const locale = Astro.currentLocale as Locale;
 const t = ui[locale];
 ---
 
-<BaseLayout title={t.meta.title} locale={locale}>
+<BaseLayout title={t.meta.title} locale={locale} altPath="/">
   <Header />
   <main id="main-content">
     <Hero />
